@@ -21,12 +21,47 @@ class QuizSchedule {
   });
 }
 
+class QuestionReviewItem {
+  final String question;
+  final String selectedAnswer;
+  final String correctAnswer;
+  final bool isCorrect;
+  final String explanation;
+
+  const QuestionReviewItem({
+    required this.question,
+    required this.selectedAnswer,
+    required this.correctAnswer,
+    required this.isCorrect,
+    required this.explanation,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'question': question,
+    'selectedAnswer': selectedAnswer,
+    'correctAnswer': correctAnswer,
+    'isCorrect': isCorrect,
+    'explanation': explanation,
+  };
+
+  factory QuestionReviewItem.fromJson(Map<String, dynamic> json) {
+    return QuestionReviewItem(
+      question: json['question'] as String? ?? '',
+      selectedAnswer: json['selectedAnswer'] as String? ?? '',
+      correctAnswer: json['correctAnswer'] as String? ?? '',
+      isCorrect: json['isCorrect'] as bool? ?? false,
+      explanation: json['explanation'] as String? ?? '',
+    );
+  }
+}
+
 class TestResult {
   final String id;
   final String categoryTitle;
   final int score;
   final int totalQuestions;
   final DateTime date;
+  final List<QuestionReviewItem> reviews;
 
   TestResult({
     required this.id,
@@ -34,6 +69,7 @@ class TestResult {
     required this.score,
     required this.totalQuestions,
     required this.date,
+    this.reviews = const [],
   });
 }
 
@@ -145,6 +181,13 @@ class QuizScheduleNotifier extends Notifier<QuizScheduleState> {
               score: map['score'] as int,
               totalQuestions: map['totalQuestions'] as int,
               date: DateTime.parse(map['date'] as String),
+              reviews: ((map['reviews'] as List<dynamic>?) ?? const [])
+                  .map(
+                    (item) => QuestionReviewItem.fromJson(
+                      item as Map<String, dynamic>,
+                    ),
+                  )
+                  .toList(),
             );
           })
           .where((result) => result.categoryTitle != 'Daily Quiz')
@@ -190,6 +233,7 @@ class QuizScheduleNotifier extends Notifier<QuizScheduleState> {
               'score': r.score,
               'totalQuestions': r.totalQuestions,
               'date': r.date.toIso8601String(),
+              'reviews': r.reviews.map((item) => item.toJson()).toList(),
             }),
           )
           .toList();

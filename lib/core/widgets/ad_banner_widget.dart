@@ -41,6 +41,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
     final adUnitId = Theme.of(context).platform == TargetPlatform.iOS
         ? AdService.iosBannerId
         : AdService.androidBannerId;
+    if (!AdService.isValidUnitId(adUnitId)) return;
 
     _bannerAd = BannerAd(
       adUnitId: adUnitId,
@@ -77,19 +78,22 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
     }
 
     final adState = ref.watch(adProvider);
-    if (adState.isAdFreePurchased) {
-      return const SizedBox.shrink();
-    }
-
-    if (!_isAdLoaded || _bannerAd == null) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      width: _bannerAd!.size.width.toDouble(),
-      height: _bannerAd!.size.height.toDouble(),
-      alignment: Alignment.center,
-      child: AdWidget(ad: _bannerAd!),
+    return ValueListenableBuilder<bool>(
+      valueListenable: AdService().streakAdFreeNotifier,
+      builder: (context, streakAdFree, _) {
+        if (adState.isAdFreePurchased ||
+            streakAdFree ||
+            !_isAdLoaded ||
+            _bannerAd == null) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          width: _bannerAd!.size.width.toDouble(),
+          height: _bannerAd!.size.height.toDouble(),
+          alignment: Alignment.center,
+          child: AdWidget(ad: _bannerAd!),
+        );
+      },
     );
   }
 }

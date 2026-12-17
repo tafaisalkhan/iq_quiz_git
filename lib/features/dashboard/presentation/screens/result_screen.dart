@@ -65,77 +65,172 @@ class ResultScreen extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 20),
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: scoreColor.withOpacity(0.12),
-                  border: Border.all(color: scoreColor, width: 3),
-                ),
-                child: Center(
-                  child: Text(
-                    '$percentInt%',
-                    style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: scoreColor,
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: scoreColor.withOpacity(0.12),
+                      border: Border.all(color: scoreColor, width: 3),
+                    ),
+                    child: Center(
+                      child: Text(
+                        '$percentInt%',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: scoreColor,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                result.categoryTitle,
-                style: GoogleFonts.outfit(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Correct answers: ${result.score} of ${result.totalQuestions}',
-                style: GoogleFonts.inter(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.bgDark : AppColors.bgLight,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      ratingTitle,
-                      style: GoogleFonts.outfit(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: scoreColor,
+                  const SizedBox(height: 16),
+                  Text(
+                    result.categoryTitle,
+                    style: GoogleFonts.outfit(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Correct answers: ${result.score} of ${result.totalQuestions}',
+                    style: GoogleFonts.inter(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.bgDark : AppColors.bgLight,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          ratingTitle,
+                          style: GoogleFonts.outfit(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: scoreColor,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          ratingDesc,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: isDark ? Colors.white70 : Colors.black87,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (result.reviews.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Question-by-Question Review',
+                        style: GoogleFonts.outfit(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      ratingDesc,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                        height: 1.35,
+                    const SizedBox(height: 8),
+                    for (var i = 0; i < result.reviews.length; i++)
+                      Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: (result.reviews[i].isCorrect
+                                  ? AppColors.success
+                                  : AppColors.error)
+                              .withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: (result.reviews[i].isCorrect
+                                    ? AppColors.success
+                                    : AppColors.error)
+                                .withOpacity(0.35),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  result.reviews[i].isCorrect
+                                      ? Icons.check_circle_rounded
+                                      : Icons.cancel_rounded,
+                                  size: 18,
+                                  color: result.reviews[i].isCorrect
+                                      ? AppColors.success
+                                      : AppColors.error,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Q${i + 1}: ${result.reviews[i].question}',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Your answer: ${result.reviews[i].selectedAnswer}',
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                color: result.reviews[i].isCorrect
+                                    ? AppColors.success
+                                    : AppColors.error,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (!result.reviews[i].isCorrect)
+                              Text(
+                                'Correct answer: ${result.reviews[i].correctAnswer}',
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  color: AppColors.success,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Why: ${result.reviews[i].explanation}',
+                              style: GoogleFonts.inter(
+                                fontSize: 11.5,
+                                color: isDark ? Colors.white70 : Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                   ],
-                ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Completed on: ${result.date.day}/${result.date.month}/${result.date.year} at ${result.date.hour.toString().padLeft(2, '0')}:${result.date.minute.toString().padLeft(2, '0')}',
+                    style: GoogleFonts.inter(fontSize: 10, color: Colors.grey),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Completed on: ${result.date.day}/${result.date.month}/${result.date.year} at ${result.date.hour.toString().padLeft(2, '0')}:${result.date.minute.toString().padLeft(2, '0')}',
-                style: GoogleFonts.inter(fontSize: 10, color: Colors.grey),
-              ),
-            ],
+            ),
           ),
           actionsAlignment: MainAxisAlignment.center,
           actionsPadding: const EdgeInsets.only(bottom: 20),

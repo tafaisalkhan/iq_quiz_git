@@ -15,6 +15,17 @@ if (keyPropertiesFile.exists()) {
     keyProperties.load(FileInputStream(keyPropertiesFile))
 }
 
+val admobSecretsFile = rootProject.file("../admob_secrets.json")
+val admobAppId = if (admobSecretsFile.exists()) {
+    Regex("\"ADMOB_APP_ID\"\\s*:\\s*\"([^\"]+)\"")
+        .find(admobSecretsFile.readText())
+        ?.groupValues?.getOrNull(1)
+        ?.takeIf { it.isNotBlank() }
+        ?: "ca-app-pub-3940256099942544~3347511713"
+} else {
+    "ca-app-pub-3940256099942544~3347511713"
+}
+
 android {
     namespace = "com.iqquiz.app"
     compileSdk = flutter.compileSdkVersion
@@ -45,6 +56,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["ADMOB_APP_ID"] = admobAppId
     }
 
     buildTypes {

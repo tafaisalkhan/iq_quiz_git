@@ -2093,6 +2093,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
 
   // Test mode quiz variables
   int _currentQuestionIndex = 0;
+  final List<QuestionReviewItem> _attemptReviews = [];
   int? _selectedOptionIndex;
   bool _hasAnswered = false;
   int _score = 0;
@@ -2264,6 +2265,20 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     final explanation =
         (question['explanation'] as String?) ??
         'No detailed explanation available.';
+    final questionText =
+        (question['question'] as String?) ??
+        'Question ${_currentQuestionIndex + 1}';
+    if (_attemptReviews.length <= _currentQuestionIndex) {
+      _attemptReviews.add(
+        QuestionReviewItem(
+          question: questionText,
+          selectedAnswer: selectedOptionText,
+          correctAnswer: correctOptionText,
+          isCorrect: isCorrect,
+          explanation: explanation,
+        ),
+      );
+    }
 
     showDialog(
       context: context,
@@ -2511,6 +2526,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                     score: _score,
                     totalQuestions: widget.questions.length,
                     date: DateTime.now(),
+                    reviews: List<QuestionReviewItem>.from(_attemptReviews),
                   ),
                 );
           }
