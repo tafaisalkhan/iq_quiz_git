@@ -117,7 +117,6 @@ class _MainShellState extends ConsumerState<MainShell> {
       body: SafeArea(
         child: Column(
           children: [
-            const AdBannerWidget(isTopBanner: true),
             Expanded(
               child: IndexedStack(index: currentIndex, children: _screens),
             ),

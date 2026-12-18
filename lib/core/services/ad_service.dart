@@ -55,6 +55,7 @@ class AdService {
   Timer? _interstitialRetryTimer;
   int _navigationCount = 0;
   int _adFreeUntilUnix = 0;
+  bool _sessionAdFree = false;
   int _lastInterstitialUnix = 0;
   int _lastRewardedUnix = 0;
   List<int> _hourlyInterstitialTimestamps = <int>[];
@@ -72,7 +73,8 @@ class AdService {
     return true;
   }
 
-  bool get isStreakAdFreeActive => _adFreeUntilUnix > _nowUnix();
+  bool get isStreakAdFreeActive =>
+      _sessionAdFree || _adFreeUntilUnix > _nowUnix();
 
   String get _interstitialId => defaultTargetPlatform == TargetPlatform.iOS
       ? iosInterstitialId
@@ -314,17 +316,16 @@ class AdService {
     }
   }
 
-  /// Grants 24 hours ad-free via rewarded video (100% opt-in).
+  /// Grants ad-free for the current session via rewarded video (100% opt-in).
   Future<void> grant24HoursAdFree() async {
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     _prefs = prefs;
     final now = _nowUnix();
-    _adFreeUntilUnix = max(_adFreeUntilUnix, now) + 86400;
+    _sessionAdFree = true;
     _lastRewardedUnix = now;
     _interstitialAd?.dispose();
     _interstitialAd = null;
     streakAdFreeNotifier.value = true;
-    await prefs.setInt(_prefAdFreeUntilUnix, _adFreeUntilUnix);
     await prefs.setInt(_prefLastRewardedUnix, _lastRewardedUnix);
   }
 
@@ -333,7 +334,7 @@ class AdService {
     showRewardedAd(context, (_) async {
       await grant24HoursAdFree();
       messenger?.showSnackBar(
-        const SnackBar(content: Text('24 hours ad-free unlocked!')),
+        const SnackBar(content: Text('Ad-free unlocked for this session!')),
       );
     });
   }
