@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -21,6 +22,8 @@ class AdBannerWidget extends ConsumerStatefulWidget {
 class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
   BannerAd? _bannerAd;
   bool _isAdLoaded = false;
+  int _retryAttempts = 0;
+  Timer? _retryTimer;
 
   @override
   void initState() {
@@ -36,19 +39,21 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
   }
 
   void _loadBannerAd() {
-    if (!AppConfig.enableAds) return;
+    if (!mounted || !AppConfig.enableAds) return;
 
     final adUnitId = Theme.of(context).platform == TargetPlatform.iOS
         ? AdService.iosBannerId
         : AdService.androidBannerId;
     if (!AdService.isValidUnitId(adUnitId)) return;
 
+    _bannerAd?.dispose();
     _bannerAd = BannerAd(
       adUnitId: adUnitId,
       size: AdSize.banner,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
+          _retryAttempts = 0;
           if (!mounted) return;
           setState(() {
             _isAdLoaded = true;
@@ -56,10 +61,17 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
         },
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
+          _bannerAd = null;
           if (!mounted) return;
           setState(() {
             _isAdLoaded = false;
           });
+          if (_retryAttempts < 4) {
+            final delaySec = 3 * (1 << _retryAttempts);
+            _retryAttempts++;
+            _retryTimer?.cancel();
+            _retryTimer = Timer(Duration(seconds: delaySec), _loadBannerAd);
+          }
         },
       ),
     )..load();
@@ -67,6 +79,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _bannerAd?.dispose();
     super.dispose();
   }
