@@ -114,10 +114,8 @@ class AdService {
           _dateKey(DateTime.now().subtract(const Duration(days: 1)));
       streak = (lastOpen == yesterday) ? streak + 1 : 1;
       if (streak >= streakRewardDays) {
-        final now = _nowUnix();
-        _adFreeUntilUnix = max(_adFreeUntilUnix, now) + 86400;
+        _sessionAdFree = true;
         streak = 0;
-        await prefs.setInt(_prefAdFreeUntilUnix, _adFreeUntilUnix);
       }
       await prefs.setString(_prefLastOpenDate, today);
       await prefs.setInt(_prefStreakDays, streak);
