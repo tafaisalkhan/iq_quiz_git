@@ -174,7 +174,7 @@ class _MainShellState extends ConsumerState<MainShell> {
                 selectedIndex: currentIndex,
                 height: 54,
                 onDestinationSelected: _selectDestination,
-                destinations: const [
+                destinations: [
                   NavigationDestination(
                     icon: Icon(Icons.home_outlined, size: 20),
                     selectedIcon: Icon(
