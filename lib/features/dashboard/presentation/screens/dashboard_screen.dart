@@ -82,7 +82,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         setState(() {
           _isLoading = false;
         });
-        NotificationService().checkAndShowDailyNotification(context);
+        // Disabled instant notification popup on app start
+        // NotificationService().checkAndShowDailyNotification(context);
       }
     }
   }
@@ -683,9 +684,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             children: [
               const Icon(Icons.lock_clock_rounded, color: AppColors.warning),
               const SizedBox(width: 8),
-              Text(
-                'Quiz Limit Reached',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'Quiz Limit Reached',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),

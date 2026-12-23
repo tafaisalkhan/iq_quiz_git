@@ -32,6 +32,7 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> {
   late List<Widget> _screens;
   int _tabChangesSinceAd = 0;
+  bool _resultUnlockedThisSession = false;
 
   @override
   void initState() {
@@ -72,8 +73,30 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   void _selectDestination(int index) {
     if (index == ref.read(navigationProvider)) return;
+    final adsAllowed = AppConfig.enableAds && !ref.read(adProvider).isAdFreePurchased;
+    // Result tab (index 3): disabled when no results exist; rewarded ad only once per session
+    if (index == 3) {
+      final hasResults = ref.read(quizScheduleProvider).results.isNotEmpty;
+      if (!hasResults) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(
+            const SnackBar(content: Text('No results yet. Complete a quiz first.')),
+          );
+        return;
+      }
+      if (adsAllowed && !_resultUnlockedThisSession) {
+        AdService().showRewardedAd(context, (_) {
+          if (mounted) {
+            _resultUnlockedThisSession = true;
+            ref.read(navigationProvider.notifier).setIndex(index);
+          }
+        });
+        return;
+      }
+    }
     ref.read(navigationProvider.notifier).setIndex(index);
-    if (!AppConfig.enableAds || ref.read(adProvider).isAdFreePurchased) return;
+    if (!adsAllowed) return;
     _tabChangesSinceAd++;
     if (_tabChangesSinceAd >= 3) {
       _tabChangesSinceAd = 0;
@@ -180,7 +203,25 @@ class _MainShellState extends ConsumerState<MainShell> {
                     label: 'Quiz',
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.insights_outlined, size: 20),
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        const Icon(Icons.insights_outlined, size: 20),
+                        if (AppConfig.enableAds &&
+                            !ref.watch(adProvider).isAdFreePurchased &&
+                            ref.watch(quizScheduleProvider).results.isNotEmpty &&
+                            !_resultUnlockedThisSession)
+                          const Positioned(
+                            right: -6,
+                            top: -4,
+                            child: Icon(
+                              Icons.play_circle_filled,
+                              color: AppColors.warning,
+                              size: 12,
+                            ),
+                          ),
+                      ],
+                    ),
                     selectedIcon: Icon(
                       Icons.insights,
                       color: AppColors.primary,

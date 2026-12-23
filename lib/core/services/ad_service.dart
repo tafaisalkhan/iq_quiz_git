@@ -10,23 +10,29 @@ class AdService {
   factory AdService() => _instance;
   AdService._internal();
 
-  static const String androidBannerId = String.fromEnvironment(
-    'ADMOB_BANNER_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/6300978111',
-  );
+  static String get androidBannerId => kDebugMode
+      ? 'ca-app-pub-3940256099942544/6300978111'
+      : const String.fromEnvironment(
+          'ADMOB_BANNER_ID',
+          defaultValue: 'ca-app-pub-3940256099942544/6300978111',
+        );
   static const String iosBannerId = 'ca-app-pub-3940256099942544/2934735716';
 
-  static const String androidInterstitialId = String.fromEnvironment(
-    'ADMOB_INTERSTITIAL_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/1033173712',
-  );
+  static String get androidInterstitialId => kDebugMode
+      ? 'ca-app-pub-3940256099942544/1033173712'
+      : const String.fromEnvironment(
+          'ADMOB_INTERSTITIAL_ID',
+          defaultValue: 'ca-app-pub-3940256099942544/1033173712',
+        );
   static const String iosInterstitialId =
       'ca-app-pub-3940256099942544/4411468910';
 
-  static const String androidRewardedId = String.fromEnvironment(
-    'ADMOB_REWARDED_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/5224354917',
-  );
+  static String get androidRewardedId => kDebugMode
+      ? 'ca-app-pub-3940256099942544/5224354917'
+      : const String.fromEnvironment(
+          'ADMOB_REWARDED_ID',
+          defaultValue: 'ca-app-pub-3940256099942544/5224354917',
+        );
   static const String iosRewardedId = 'ca-app-pub-3940256099942544/1712485313';
 
   static const int streakRewardDays = 4;

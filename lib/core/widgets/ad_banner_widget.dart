@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -44,7 +45,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
     final adUnitId = Theme.of(context).platform == TargetPlatform.iOS
         ? AdService.iosBannerId
         : AdService.androidBannerId;
-    if (!AdService.isValidUnitId(adUnitId)) return;
+    if (!kDebugMode && !AdService.isValidUnitId(adUnitId)) return;
 
     _bannerAd?.dispose();
     _bannerAd = BannerAd(
@@ -53,6 +54,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
+          debugPrint('[AdBanner] LOADED id=$adUnitId');
           _retryAttempts = 0;
           if (!mounted) return;
           setState(() {
@@ -60,6 +62,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
           });
         },
         onAdFailedToLoad: (ad, error) {
+          debugPrint('[AdBanner] FAILED code=${error.code} msg=${error.message}');
           ad.dispose();
           _bannerAd = null;
           if (!mounted) return;
@@ -98,6 +101,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
             streakAdFree ||
             !_isAdLoaded ||
             _bannerAd == null) {
+          debugPrint('[AdBanner] HIDDEN adFree=${adState.isAdFreePurchased} streak=$streakAdFree loaded=$_isAdLoaded');
           return const SizedBox.shrink();
         }
         return Container(
