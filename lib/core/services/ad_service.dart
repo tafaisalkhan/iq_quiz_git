@@ -145,7 +145,7 @@ class AdService {
       },
       (_) async {
         await _syncPrivacyOptions();
-        if (await ConsentInformation.instance.canRequestAds()) {
+        if (kDebugMode || await ConsentInformation.instance.canRequestAds()) {
           await MobileAds.instance.initialize();
           preloadInterstitial();
         }
